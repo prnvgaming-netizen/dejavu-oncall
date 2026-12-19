@@ -1,0 +1,32 @@
+[
+  {
+    "key": "checkout-pool",
+    "label": "Checkout 5xx at peak traffic",
+    "service": "checkout-api",
+    "alert": "[PagerDuty] SEV1 checkout-api http_5xx_ratio=13.8% (threshold 2%) for 5m - region ap-south-1\n\nRecent logs (checkout-api-7d9f8c-x2kqp):\n2026-12-18T19:42:11.204Z ERROR o.h.e.j.s.SqlExceptionHelper - HikariPool-1 - Connection is not available, request timed out after 30000ms.\n2026-12-18T19:42:11.391Z ERROR c.k.checkout.OrderController - POST /v2/checkout failed: JDBCConnectionException\n2026-12-18T19:42:12.006Z WARN  c.z.h.pool.HikariPool - HikariPool-1 - Thread starvation or clock leap detected\n\nMetrics: hikaricp_connections_active=40/40, hikaricp_connections_pending=312, p99=29.7s.\nContext: no deploy in last 36h. Marketing reports 'Diwali Mega Sale' started 19:30 for merchant Lumen Electronics."
+  },
+  {
+    "key": "auth-401",
+    "label": "Users suddenly logged out (401s)",
+    "service": "auth-service",
+    "alert": "[PagerDuty] SEV1 api-edge http_401_ratio=41% (threshold 3%)\n\nLogs (orders-service-5c7b9-tq2lm):\n2026-12-18T09:03:44Z WARN JwtVerifier - JWT verification failed: no key found for kid=ks-2026-12\n2026-12-18T09:03:44Z WARN JwtVerifier - rejecting token sub=usr_8f2a... reason=invalid_signature\n\nContext: Security team's quarterly signing key rotation job ran at 09:00 UTC. Pods started after 09:00 are not affected."
+  },
+  {
+    "key": "notif-lag",
+    "label": "Receipt emails delayed, workers crash looping",
+    "service": "notification-worker",
+    "alert": "[Prometheus] kafka_consumergroup_lag{group=\"notification-worker\",topic=\"payment-events\"}=97,400 and rising\nkubectl: notification-worker-6f4d-* 6/6 CrashLoopBackOff (restarts 14)\n\nLast log line before exit:\norg.apache.kafka.common.errors.SerializationException: Error deserializing key/value for partition payment-events-3 at offset 104,551,902\nCaused by: SerializationException: Unknown magic byte!"
+  },
+  {
+    "key": "ledger-lag",
+    "label": "Merchants see stale balances",
+    "service": "ledger-service",
+    "alert": "[Prometheus] pg_replication_lag_seconds{instance=\"ledger-replica-2\"}=356 (threshold 30)\n\nSupport tickets: 23 merchants report dashboard balance does not match payouts in last 10 min.\nledger-replica-2 CPU 34%, IO wait 61%. Primary healthy."
+  },
+  {
+    "key": "search-novel",
+    "label": "Novel: search cluster RED",
+    "service": "search-service",
+    "alert": "[Elastic] cluster_health=RED for es-search-prod; unassigned_shards=18\nsearch-service: 'SearchPhaseExecutionException: all shards failed' on index products-v7\nNode es-data-4 left the cluster 4 minutes ago (reason: disconnected)."
+  }
+]

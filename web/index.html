@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DejaVu On-Call</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">dv</div>
+      <div>
+        <h1>DejaVu On-Call</h1>
+        <p class="tagline">The incident agent that remembers every outage you've survived.</p>
+      </div>
+    </div>
+    <div class="status" id="status">
+      <span class="pill" id="pill-memory">Hindsight: checking…</span>
+      <span class="pill" id="pill-llm">LLM: checking…</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <section class="card">
+        <h2>New alert</h2>
+        <div class="chips" id="scenarios"></div>
+        <label>Service
+          <input id="service" placeholder="checkout-api" autocomplete="off">
+        </label>
+        <label>Alert payload, logs, metrics
+          <textarea id="alert" rows="11" placeholder="Paste the PagerDuty alert, log lines, metrics…"></textarea>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" id="compare" checked>
+          Also run the memory-less agent for comparison
+        </label>
+        <button class="primary" id="btn-triage">Triage incident</button>
+      </section>
+
+      <section class="card">
+        <h2>Ask the memory</h2>
+        <div class="chips small" id="ask-presets">
+          <button data-q="What are our most recurring failure patterns and what fixes them?">Recurring failures</button>
+          <button data-q="Which remediation steps have repeatedly NOT worked for us? Cite incidents.">Known traps</button>
+          <button data-q="Write a short on-call cheat sheet for checkout-api based on every past incident.">checkout-api cheat sheet</button>
+        </div>
+        <textarea id="question" rows="3" placeholder="e.g. What did we learn from Kafka incidents?"></textarea>
+        <button id="btn-ask">Ask (Hindsight reflect)</button>
+        <div id="answer" class="answer hidden"></div>
+      </section>
+
+      <section class="card">
+        <h2>Incident log</h2>
+        <ul id="incident-log" class="log"><li class="muted">No incidents yet.</li></ul>
+      </section>
+
+      <section class="card admin">
+        <h2>Demo controls</h2>
+        <p class="muted">Seed 60 days of postmortems from a fictional payments company, or wipe memory to show the "day one" agent.</p>
+        <div class="row">
+          <button id="btn-seed">Seed history</button>
+          <button id="btn-memories">Browse memory</button>
+          <button class="danger" id="btn-reset">Reset memory</button>
+        </div>
+      </section>
+    </aside>
+
+    <section class="results">
+      <div id="empty" class="empty">
+        <h2>Pick a scenario and triage it.</h2>
+        <p>The left column is what a stateless LLM tells you. The right column is the same model with the team's incident memory from Hindsight.</p>
+        <ol>
+          <li>Triage an alert and compare the two answers.</li>
+          <li>Close the incident: record the real fix and what didn't work.</li>
+          <li>Triage a similar alert again and watch the agent use what it just learned.</li>
+        </ol>
+      </div>
+
+      <div id="loading" class="empty hidden"><div class="spinner"></div><p>Recalling memories and triaging…</p></div>
+
+      <div id="result" class="hidden">
+        <div class="result-head">
+          <h2 id="result-title"></h2>
+          <span class="muted" id="result-meta"></span>
+        </div>
+        <div class="compare" id="compare-grid">
+          <article class="panel baseline" id="panel-baseline"></article>
+          <article class="panel memory" id="panel-memory"></article>
+        </div>
+
+        <details class="card recalled" id="recalled" open>
+          <summary>What Hindsight recalled <span id="recall-count" class="badge"></span></summary>
+          <ul id="memory-list" class="memlist"></ul>
+        </details>
+
+        <section class="card resolve" id="resolve-card">
+          <h2>Close the incident and teach the agent</h2>
+          <p class="muted">This is retained in Hindsight as a postmortem. Next time a similar alert fires, the agent will know.</p>
+          <form id="resolve-form">
+            <div class="grid2">
+              <label>Root cause<textarea name="root_cause" rows="3" required></textarea></label>
+              <label>What fixed it<textarea name="resolution" rows="3" required></textarea></label>
+              <label>What did NOT work<textarea name="what_didnt_work" rows="2"></textarea></label>
+              <label>Feedback on the agent<textarea name="agent_feedback" rows="2" placeholder="e.g. Step 2 was right, step 1 wasted time"></textarea></label>
+            </div>
+            <div class="grid4">
+              <label>Severity<select name="severity"><option>SEV1</option><option selected>SEV2</option><option>SEV3</option></select></label>
+              <label>Minutes to resolve<input type="number" name="duration_minutes" min="0" max="10000"></label>
+              <label>Commander<input name="commander" placeholder="Your name"></label>
+              <label>Agent was helpful?<select name="agent_helpful"><option value="yes">Yes</option><option value="partly" selected>Partly</option><option value="no">No</option></select></label>
+            </div>
+            <button class="primary" type="submit">Resolve &amp; retain to memory</button>
+          </form>
+        </section>
+      </div>
+
+      <div id="memory-browser" class="card hidden">
+        <div class="result-head"><h2>Memory bank contents</h2><button id="btn-close-mem">Close</button></div>
+        <ul id="memory-browser-list" class="memlist"></ul>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
